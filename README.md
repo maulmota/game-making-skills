@@ -1,6 +1,24 @@
 # Game Making Skills
 
-Reusable skills for taking a game character from an idea to production. Each skill lives in its own folder and works independently.
+Take an original character from a written brief to paired reference views, an editable Blender model and a playable animation. Each skill lives in its own folder.
+
+**Blender beta** · [Get started](#get-started) · [Run the human demo](#run-the-human-demo) · [Compare Martim and Bento](examples/blender/README.md)
+
+| Skill | Start with | Result |
+| --- | --- | --- |
+| [Create Character Reference](skills/create-character-reference/SKILL.md) | A brief and visual style | A consistent set of image targets, source records and an offline gallery |
+| [Model Character Blender](skills/model-character-blender/SKILL.md) · beta | A reference pack, drawings or photos | A workflow for fitting a mesh, materials and rig, with an optional offline [dressed human starter](skills/model-character-blender/references/human.md) |
+| [Animate Character Blender](skills/animate-character-blender/SKILL.md) · beta | An editable rig | Named actions, a playable review scene and tests for expressions, contacts and FBX playback |
+
+## From image to character
+
+| Martim · reference | Blender | Bento · reference | Blender |
+|:---:|:---:|:---:|:---:|
+| ![Martim reference](examples/martim-anes/images/head-front.png) | ![Martim render](examples/blender/martim/head-front.png) | ![Bento reference](examples/blender/bento/head-front-reference.png) | ![Bento render](examples/blender/bento/head-front.png) |
+
+[All twelve comparisons](examples/blender/README.md) · [Martim in motion](examples/blender/martim/motion.mp4) · [Bento in Um Sinal](examples/blender/bento/motion.mp4)
+
+These studies used custom sculpting, grooming, clothing and animation. For a closer look, open `examples/blender/index.html` after downloading. Use the slider to inspect the images at matching angles. The [reproducible demo](#run-the-human-demo) below shows the simpler starting point built into the skills.
 
 ## Create Character Reference
 
@@ -30,28 +48,30 @@ A farmer’s callused hands grip a hoe in one scene and a spear in the other. Th
 
 ## Get started
 
-[Download the repository ZIP](https://github.com/maulmota/game-making-skills/archive/refs/heads/main.zip) and extract it, or clone the public repository.
+[Download the beta ZIP](https://github.com/maulmota/game-making-skills/archive/refs/heads/beta/blender-character-skills.zip) and extract it, or clone the public repository.
 
 ```sh
-git clone https://github.com/maulmota/game-making-skills.git
+git clone --branch beta/blender-character-skills --single-branch https://github.com/maulmota/game-making-skills.git
 cd game-making-skills
 ```
 
 To skip the example images on a slow connection, use a sparse clone instead.
 
 ```sh
-git clone --filter=blob:none --sparse https://github.com/maulmota/game-making-skills.git
+git clone --branch beta/blender-character-skills --single-branch --filter=blob:none --sparse https://github.com/maulmota/game-making-skills.git
 cd game-making-skills
-git sparse-checkout set skills/create-character-reference
+git sparse-checkout set skills
 ```
 
-From the repository directory, run this with Python 3.10 or later.
+From the repository directory, use Python 3.10 or later. Run one command per skill you want. Install both Blender skills for the joint examples.
 
 ```sh
 python install.py create-character-reference
+python install.py model-character-blender
+python install.py animate-character-blender
 ```
 
-The installer copies just this skill and the MIT license to `$CODEX_HOME/skills`, defaulting to `~/.codex/skills`. It refuses to overwrite a previous copy. Use `--dest PATH` for a different parent directory. To install manually, copy [the complete folder](skills/create-character-reference) and include [LICENSE](LICENSE) inside it.
+Each command copies the selected skill and the MIT license to `$CODEX_HOME/skills`, defaulting to `~/.codex/skills`. It refuses to overwrite a previous copy. Use `--dest PATH` for a different parent directory. To install manually, copy the complete folder for each [skill](skills) and include [LICENSE](LICENSE) inside it.
 
 Start a fresh Codex session. Select Astra if available and use the skill name followed by your brief.
 
@@ -73,7 +93,33 @@ $create-character-reference A fantasy blacksmith who repairs clock towers in a f
 
 The last example prompts you to choose ultra-realistic photography or a specific artistic style. If you only say “stylized”, the skill asks which look you have in mind. You can supply images and identify what each should guide.
 
-## What you get
+## Run the human demo
+
+With Python and Blender 5.3 you can run the [greeting example](skills/animate-character-blender/examples/greeting/README.md) directly from this checkout. Use a new output folder. Change `blender` after `--blender` to the executable path if needed. The demo works offline without image generation or additional add-ons.
+
+```sh
+python skills/animate-character-blender/examples/greeting/run_greeting.py --blender blender output/greeting
+```
+
+Open `output/greeting/play.blend` and press **Space**. You get 60 frames at 24 fps with a gaze shift, blink, turn and smile. Open `output/greeting/study/actor.blend` for the neutral version. Select **Face** for the 19 expression and proportion controls, or **Actor** for the 55-bone rig.
+
+| Neutral · 1 | Blink · 10 | Turn and smile · 32 | Full body |
+|:---:|:---:|:---:|:---:|
+| ![Neutral](examples/blender/starter/neutral.png) | ![Blink](examples/blender/starter/blink.png) | ![Turn and smile](examples/blender/starter/smile.png) | ![Dressed starter](examples/blender/starter/body.png) |
+
+For a separate interchange test, repeat the command with a fresh directory and add `--exchange`. The test reimports the character and skeletal take into Blender and compares the deformed control meshes with the native animation. Unreal Engine import and gameplay need separate verification. See [the beta checks and limitations](examples/blender/VALIDATION.md).
+
+### Try your own references
+
+```text
+$model-character-blender Use my reference gallery and its manifest. Fit an editable neutral human in Blender 5.3, reserve a high view, and show front, profile and three-quarter comparisons. Keep a rig handoff report.
+```
+
+```text
+$animate-character-blender Use the approved model and handoff report. Make a 2.5 second greeting with a glance, blink, small smile and a return to rest. Keep the original intact and save a separate playable scene. Verify the expression and the planted feet.
+```
+
+## Reference sets
 
 | Starting point | Views | Useful for |
 | --- | ---: | --- |
@@ -113,7 +159,7 @@ PNG packs work with the Python standard library. JPEG and WebP checking also nee
 
 ## Contribute
 
-Add each new skill under `skills/<skill-name>/` with its own `SKILL.md`. Include a short invocation, output expectations and a reproducible check. Keep examples outside the installable folder. Use `output/` or a separate workspace for local experiments.
+Add each new skill under `skills/<skill-name>/` with its own `SKILL.md`. Include a short invocation, output expectations and a reproducible check. Keep large media outside the installable folder. Small runnable exercises and fixtures can travel with their skill. Use `output/` or a separate workspace for local experiments.
 
 ```sh
 python -m unittest discover -s tests -v
@@ -124,8 +170,9 @@ To exercise gallery controls, run the following with Playwright and Chromium. Se
 ```sh
 python tests/check_gallery.py examples/martim-anes/index.html
 python tests/check_gallery.py examples/edda-vale/index.html
+python tests/check_blender_gallery.py
 ```
 
 ## License
 
-The [MIT license](LICENSE) covers the skill instructions, documentation, prompt text and code. The example images are original AI-generated studies included for demonstration and are outside this license. The license does not grant rights to user-supplied references or other artwork.
+The [MIT license](LICENSE) covers the skill instructions, documentation, prompt text and code. The example images and films, including generated references and Blender renders, are included for demonstration and fall outside this license. The [human starter data](skills/model-character-blender/assets/human/NOTICE.md) derive from CC0 assets. The license does not grant rights to user-supplied references or other artwork.

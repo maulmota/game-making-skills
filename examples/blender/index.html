@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Character studies · Game Making Skills</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#f3eede;--dim:#babcb7;--paper:#161918;--line:#414541;--accent:#f0be86;--cut:50%;--ratio:3/4}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1230px;margin:auto;padding:0 clamp(14px,3vw,42px) 32px}
+a{color:var(--accent);text-underline-offset:4px}
+header,.row,nav,.set{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header,.row,nav{justify-content:space-between}
+header{border-bottom:1px solid var(--line);padding:16px 0}
+.brand,.small,figcaption,.counter{font:600 11px/1.5 system-ui;letter-spacing:.16em;text-transform:uppercase}
+.brand span,.counter{color:var(--accent)}
+h1,h2{margin:0;font:normal clamp(34px,4vw,55px)/1.05 Georgia,serif;letter-spacing:-.025em}
+h2{font-size:30px}
+.row{padding:21px 0 14px}
+p{margin:.35em 0;color:var(--dim);font-size:14px;max-width:65ch}
+button,select{color:var(--ink);background:transparent;border:1px solid var(--line);padding:9px 15px;min-height:42px;border-radius:7px;font:600 14px system-ui;cursor:pointer}
+select{background:var(--paper);color:var(--ink)}
+button:hover,select:hover{border-color:var(--accent)}
+button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.set{gap:5px}
+.stage{display:grid;grid-template-columns:1fr 1fr;justify-content:center;gap:8px;width:100%;max-width:calc(min(63vh,780px) * var(--aspect) * 2 + 8px);margin:auto}
+figure{margin:0;position:relative;min-width:0;overflow:hidden;border-radius:7px;background:#292d2b;aspect-ratio:var(--ratio)}
+img{display:block;width:100%;height:100%;object-fit:contain}
+figcaption{position:absolute;bottom:10px;left:10px;padding:6px 9px;border-radius:4px;color:white;background:#161918db;pointer-events:none}
+#model figcaption{left:auto;right:10px}
+.wipe .stage{display:block;position:relative;max-width:calc(min(65vh,800px) * var(--aspect));touch-action:pan-y;cursor:ew-resize;user-select:none}
+.wipe #model{position:absolute;inset:0;clip-path:inset(0 0 0 var(--cut))}
+.wipe .stage:after{content:"";position:absolute;top:0;bottom:0;left:var(--cut);width:2px;transform:translateX(-1px);background:white;box-shadow:0 0 3px #141414}
+#slider{max-width:410px;display:flex;align-items:center;gap:12px;margin:10px auto;color:var(--dim);font-size:13px}
+input{width:100%;min-width:0;accent-color:var(--accent)}
+[hidden]{display:none!important}
+nav{margin-top:15px;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+nav button{font-size:18px;padding:7px 13px}
+footer{margin-top:26px;display:grid;grid-template-columns:1fr 1.35fr;gap:25px;align-items:center}
+video{background:#0c0e0d;border-radius:7px;max-height:70vh;width:100%}
+#watch{display:inline-block;margin:9px 0 0}
+.note{margin-top:1.5em}
+#error{color:#ffaf97}
+@media(max-width:730px){
+main{padding-bottom:26px}footer{grid-template-columns:1fr;gap:12px}
+header,.row{padding:14px 0}h1{font-size:37px}
+p{font-size:13px}figcaption{letter-spacing:.07em;font-size:9px;bottom:4px;left:4px;padding:4px 6px}
+#model figcaption{right:4px}nav{gap:10px}.stage{gap:4px}select{font-size:13px;padding:8px}
+button{padding:8px 11px}nav .set{width:100%;justify-content:center}nav select{flex:1}
+}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand"><span>Game Making Skills</span> &nbsp; / &nbsp; Character studies</div>
+<div class="set" role="group" aria-label="Choose character">
+<button data-person="martim" aria-pressed="true">01 &nbsp; Martim</button>
+<button data-person="bento" aria-pressed="false">02 &nbsp; Bento</button>
+</div></header>
+<section aria-label="Reference and render" id="comparison">
+<div class="row">
+<div><h1 id="name">Martim Anes</h1><p id="intro"></p></div>
+<div class="set" role="group" aria-label="Comparison mode">
+<button id="pair" aria-pressed="true">Side by side</button>
+<button id="wipe" aria-pressed="false">Wipe</button>
+<button id="expand" aria-label="Toggle fullscreen" title="Toggle fullscreen">⛶</button>
+</div></div>
+<div class="stage" id="stage">
+<figure><img id="ref" alt="" draggable="false"><figcaption>Reference</figcaption></figure>
+<figure id="model"><img id="render" alt="" draggable="false"><figcaption>Blender</figcaption></figure>
+</div>
+<div id="slider" hidden><span>Reference</span><input id="split" aria-label="Wipe position" type="range" min="0" max="100" value="50"><span>Blender</span></div>
+<nav aria-label="Browse angles">
+<span id="position" class="counter" aria-live="polite"></span>
+<div class="set">
+<button id="prev" aria-label="Previous view">←</button>
+<select id="angle" aria-label="View angle"></select>
+<button id="next" aria-label="Next view">→</button>
+</div>
+<div class="set small"><a id="original" target="_blank" rel="noopener">Full reference</a> &nbsp;·&nbsp; <a id="result" target="_blank" rel="noopener">Full render</a></div>
+</nav>
+<p role="alert" id="error" hidden>Could not open a file. Extract the complete examples folder with the original directory structure.</p>
+<p id="study"></p>
+</section>
+<footer>
+<div><h2 id="film"></h2><p id="timing"></p><a id="watch">Open MP4</a>
+<p class="note">These original characters needed individual sculpting, surface work, grooming, clothing and animation. Camera, lighting and pose vary between images. Use the wipe to compare shapes visually.</p>
+<p>Left and right belong to the character. Use the arrow keys to browse angles. Open the full images for detail.</p></div>
+<video id="clip" controls playsinline muted preload="metadata" aria-label="Silent Blender motion study"></video>
+</footer>
+<noscript>Enable JavaScript for comparison controls, or open the illustrated README in this folder.</noscript>
+</main>
+<script>
+'use strict'
+const $ = id => document.getElementById(id)
+const people = {
+  martim: {name:'Martim Anes', bio:'Farmer and foot soldier · Northern Portugal, around 1150', ratio:'3/4', aspect:.75,
+    film:'Martim in motion', timing:'22.4 s · 30 fps · Silent. Face, full body and portrait rotation.',
+    face:'Follow the scar, brow ridge and jaw around the head. Compare the depth of the nose from both profiles.',
+    body:'Look at the shoulder slope, belt height and boot shape. Check the same features while Martim moves.'},
+  bento: {name:'Bento Maré', bio:'Singer and percussionist · Salvador, Brazil', ratio:'2/3', aspect:2/3,
+    film:'Um Sinal', timing:'6 s · 24 fps · Silent. Watch the timing of the expression and gesture.',
+    face:'Check the silhouette of the curls, eye folds and silver moustache. Compare the stud on the left ear.',
+    body:'Follow the collar, cuffs and hem from the standing reference to the motion study.'}
+}
+const views = [['head-front','Face · Front'],['head-three-quarter-right','Face · Right three-quarter'],
+  ['head-profile-right','Face · Right profile'],['head-profile-left','Face · Left profile'],
+  ['head-three-quarter-left','Face · Left three-quarter'],['body-front','Full body · Front']]
+let person = 'martim'
+views.forEach(([id,label],i) => $('angle').add(new Option(label,String(i))))
+function show(n){
+  const i = (n+views.length)%views.length
+  const [view,title] = views[i], p = people[person]
+  $('angle').selectedIndex=i
+  $('position').textContent='View 0'+(i+1)+' / 06'
+  $('study').textContent=view==='body-front'?p.body:p.face
+  $('error').hidden=true
+  const ref=person==='martim'?'../martim-anes/images/'+view+'.png':'bento/'+view+'-reference.png'
+  for (const [img,link,file,label] of [['ref','original',ref,'generated reference'],['render','result',person+'/'+view+'.png','Blender render']]){
+    $(img).alt=[p.name,title,label].join(', ')
+    $(link).href=file
+    $(img).src=file
+  }
+}
+function choose(id){
+  person=id
+  const p=people[id]
+  for(const b of document.querySelectorAll('[data-person]')) b.setAttribute('aria-pressed',String(id===b.dataset.person))
+  $('name').textContent=p.name
+  $('intro').textContent=p.bio
+  $('film').textContent=p.film
+  $('timing').textContent=p.timing
+  $('clip').pause()
+  $('clip').src=$('watch').href=id+'/motion.mp4'
+  $('watch').textContent='Open '+p.film+' (MP4)'
+  document.documentElement.style.setProperty('--ratio',p.ratio)
+  document.documentElement.style.setProperty('--aspect',p.aspect)
+  show($('angle').selectedIndex)
+}
+for(const el of [$('ref'),$('render'),$('clip')]) el.onerror=()=>{$('error').hidden=false}
+for(const button of document.querySelectorAll('[data-person]')) button.onclick=()=>choose(button.dataset.person)
+$('angle').onchange=()=>show($('angle').selectedIndex)
+$('prev').onclick=()=>show($('angle').selectedIndex-1)
+$('next').onclick=()=>show($('angle').selectedIndex+1)
+document.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||['INPUT','VIDEO','SELECT'].includes(e.target.tagName))return
+  if(['ArrowLeft','ArrowRight'].includes(e.key)){
+    e.preventDefault()
+    show($('angle').selectedIndex+(e.key==='ArrowRight'?1:-1))
+  }
+})
+function wipe(active){
+  $('comparison').classList.toggle('wipe',active)
+  $('slider').hidden=!active
+  $('pair').setAttribute('aria-pressed',String(!active))
+  $('wipe').setAttribute('aria-pressed',String(active))
+}
+$('pair').onclick=()=>wipe(false)
+$('wipe').onclick=()=>wipe(true)
+$('split').oninput=()=>document.documentElement.style.setProperty('--cut',$('split').value+'%')
+function move(e){
+  const r=$('stage').getBoundingClientRect()
+  $('split').value=100*(e.clientX-r.left)/r.width
+  $('split').oninput()
+}
+$('stage').onpointerdown=e=>{
+  if($('slider').hidden)return
+  $('stage').setPointerCapture(e.pointerId)
+  move(e)
+}
+$('stage').onpointermove=e=>{if($('stage').hasPointerCapture(e.pointerId))move(e)}
+$('expand').hidden=!document.fullscreenEnabled
+$('expand').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
+choose('martim')
+</script>
+</body>
+</html>

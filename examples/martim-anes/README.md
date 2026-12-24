@@ -73,6 +73,8 @@ These three poses show weight transfer. Set the stride and timing on a rig, then
 
 ## Blender
 
+[Compare these references with six Blender renders](../blender/README.md#martim-anes) · [Watch Martim in motion](../blender/martim/motion.mp4)
+
 To build the reference board from a clone, run these commands at the repository root with Python 3.10+ and Blender on your path. Use a fresh output filename.
 
 ```sh
