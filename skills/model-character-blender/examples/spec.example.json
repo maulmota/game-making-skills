@@ -1,0 +1,22 @@
+{
+  "schema": "render-proofs/1",
+  "forward": "-Y",
+  "up": "+Z",
+  "exclude": ["Landmark_markers", "Turntable_prop"],
+  "modes": ["clay", "material"],
+  "lighting": {"clay": "studio", "material": "scene"},
+  "clay_hair": "hide",
+  "size": [384, 512],
+  "percent": 50,
+  "samples": 16,
+  "seed": 0,
+  "denoise": false,
+  "views": [
+    {"name": "reg_front", "camera": "Reg_front"},
+    {"name": "reg_profile_right", "camera": "Reg_profile_right"},
+    {"name": "back", "orbit": {"azimuth_deg": 180, "elevation_deg": 0}, "withheld": true},
+    {"name": "rear_left_high", "orbit": {"azimuth_deg": -140, "elevation_deg": 25}, "focal_mm": 85, "withheld": true},
+    {"name": "overhead", "orbit": {"azimuth_deg": 0, "elevation_deg": 90, "margin": 0.2}, "withheld": true},
+    {"name": "head_low", "look_at": {"location": [0.4, -1.2, 1.2], "target": [0, 0, 1.62]}, "focal_mm": 70, "withheld": true}
+  ]
+}

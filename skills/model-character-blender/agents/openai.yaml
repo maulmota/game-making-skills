@@ -1,0 +1,4 @@
+interface:
+  display_name: "Model a Character in Blender"
+  short_description: "Fit an editable 3D character to multi-view reference art"
+  default_prompt: "Use $model-character-blender with these character references. Build an editable model and show matching and held-out Blender views."

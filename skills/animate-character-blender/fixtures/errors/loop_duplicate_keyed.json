@@ -1,0 +1,59 @@
+{
+ "format": "action-author/1",
+ "units": {
+  "time": "frame",
+  "length": "m",
+  "angle": "deg"
+ },
+ "fps": 24,
+ "actions": [
+  {
+   "name": "Err",
+   "kind": "loop",
+   "range": [
+    1,
+    10
+   ],
+   "slots": [
+    {
+     "object": "Rig",
+     "slot": "Rig",
+     "channels": [
+      {
+       "bone": "Spine",
+       "property": "rotation",
+       "format": "euler",
+       "order": "XYZ",
+       "keys": [
+        [
+         1,
+         [
+          0,
+          0,
+          0
+         ]
+        ],
+        [
+         5,
+         [
+          0,
+          0,
+          5
+         ]
+        ],
+        [
+         10,
+         [
+          0,
+          0,
+          0
+         ]
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

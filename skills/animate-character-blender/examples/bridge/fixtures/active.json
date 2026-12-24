@@ -1,0 +1,14 @@
+{
+ "meshes": ["Tube", "Sleeve"],
+ "skin": {"Tube": "Pivot", "Sleeve": "Pivot"},
+ "max_influences": 2,
+ "height_m": [0.877, 0.879],
+ "default_frame": 1,
+ "neutral_keys": {"Tube": ["Flare"]},
+ "actions": ["Preview_Swing"],
+ "frames": [1, 4, 7, 13, 19, 24, 25],
+ "probes": ["Tube", "Sleeve"],
+ "motion": "deform",
+ "loops": [[1, 25]],
+ "tolerance_m": 0.0001
+}

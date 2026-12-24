@@ -1,0 +1,4 @@
+interface:
+  display_name: "Animate a Character in Blender"
+  short_description: "Author and verify body and face actions on a Blender rig"
+  default_prompt: "Use $animate-character-blender on this model and motion brief. Create separate actions and prove that contacts and loops hold."

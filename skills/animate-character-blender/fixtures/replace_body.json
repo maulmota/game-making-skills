@@ -1,0 +1,137 @@
+{
+ "format": "action-author/1",
+ "units": {
+  "time": "frame",
+  "length": "m",
+  "angle": "deg"
+ },
+ "fps": 24,
+ "actions": [
+  {
+   "name": "Body_Sway",
+   "kind": "loop",
+   "range": [
+    1,
+    25
+   ],
+   "slots": [
+    {
+     "object": "Rig",
+     "slot": "Rig",
+     "channels": [
+      {
+       "bone": "Root",
+       "property": "location",
+       "keys": [
+        [
+         1,
+         [
+          0,
+          0,
+          0
+         ]
+        ],
+        [
+         7,
+         [
+          0,
+          0,
+          -0.02
+         ]
+        ],
+        [
+         13,
+         [
+          0,
+          0,
+          0
+         ]
+        ],
+        [
+         19,
+         [
+          0,
+          0,
+          -0.02
+         ]
+        ]
+       ]
+      },
+      {
+       "bone": "Spine",
+       "property": "rotation",
+       "format": "euler",
+       "order": "XYZ",
+       "keys": [
+        [
+         1,
+         [
+          0,
+          0,
+          -9
+         ]
+        ],
+        [
+         13,
+         [
+          0,
+          0,
+          9
+         ]
+        ]
+       ]
+      },
+      {
+       "bone": "Arm",
+       "property": "rotation",
+       "format": "quat_wxyz",
+       "samples": {
+        "start": 1,
+        "step": 4,
+        "values": [
+         [
+          1,
+          0,
+          0,
+          0
+         ],
+         [
+          -0.9962,
+          0,
+          -0.0872,
+          0
+         ],
+         [
+          0.9848,
+          0,
+          0.1736,
+          0
+         ],
+         [
+          -0.9962,
+          0,
+          -0.0872,
+          0
+         ],
+         [
+          1,
+          0,
+          0,
+          0
+         ],
+         [
+          0.9962,
+          0,
+          0.0872,
+          0
+         ]
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "replace": true
+  }
+ ]
+}

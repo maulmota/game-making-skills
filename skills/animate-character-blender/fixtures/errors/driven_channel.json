@@ -1,0 +1,48 @@
+{
+ "format": "action-author/1",
+ "units": {
+  "time": "frame",
+  "length": "m",
+  "angle": "deg"
+ },
+ "fps": 24,
+ "actions": [
+  {
+   "name": "Err",
+   "kind": "one_shot",
+   "range": [
+    1,
+    10
+   ],
+   "slots": [
+    {
+     "object": "Driven",
+     "slot": "Driven",
+     "channels": [
+      {
+       "property": "location",
+       "keys": [
+        [
+         1,
+         [
+          0,
+          0,
+          0
+         ]
+        ],
+        [
+         10,
+         [
+          0,
+          0,
+          1
+         ]
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

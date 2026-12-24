@@ -1,0 +1,39 @@
+---
+name: animate-character-blender
+description: Animate an existing editable 3D character with Blender CLI. Use for facial performances, idle, walk, run, crouch, reach, grip, prop interaction, cloth follow-through, reusable Blender Actions, animation previews and engine handoff tests. Start with model-character-blender when the user only has images.
+---
+
+# Animate a character in Blender
+
+Experimental Blender 5.3 workflow. Protect the neutral model. Keep motion changes in a new file. Work from the approved design, action references and actual rig. If the scene lacks necessary controls, record and implement the smallest compatible rig change on a copy. Recheck the base pose before animating.
+
+Run commands from this skill's root unless a guide specifies another working directory. Use absolute paths to keep the inputs and work folder unambiguous.
+
+If both Blender skills are available, the [first bind to playback exercise](examples/bridge/README.md) demonstrates the handoff on a small articulated mesh and sleeve. You can use the animation skill directly with an existing rig.
+
+## Plan actions
+
+1. Inspect the source in a fresh background process with automatic script execution disabled. Record a file hash, Blender version, coordinate frame, unit scale, rest axes, rotation modes, direct parentage, joint gaps, scale inheritance, evaluated geometry, morphs, drivers, constraints, NLA tracks, active slots, frame rate and any hidden preview range. Verify object and bone handedness in the viewport. Check the rotation modes on every intended target. The action writer needs quaternion targets. For Euler controls or a constrained control rig, use its native workflow, or bake to a separately checked deform copy.
+2. Write a motion list against the brief and the reference poses. Enumerate the intended set for an open request. Distinguish game loops from one-shots, holds, transitions, speech and pose studies. Note the reference, timing, speed, root convention, contacts, body and facial channels and required props per action. Expose missing coverage. Avoid inferring an entire gait from three inconsistent stills.
+3. Match the resting silhouette before solving contacts. Fit joint offsets, foot sole and toe points, grip centres, lip landmarks and radii to the **current** character. Identify unsupported controls or missing mouth surfaces. Verify landmarks by physical location and topology whenever the mesh changes.
+
+## Author
+
+Use the Blender executable in background mode with `--factory-startup --disable-autoexec --python-exit-code 17`. For scripts that act on the loaded scene, pass the working copy before `--python`. Helpers that open the source themselves take that file after `--` as shown in their guides. Declare the agreed frame rate explicitly. Save using a new filename. Fail on nonzero exit or missing outputs. When starting with deliberate poses, read [authoring from JSON](references/author.md) and adapt the [small example](fixtures/actions.json). The helper writes keyed channels, including paired expressions and simple prop tracks. Plan and solve contacts and weights for each character first.
+
+- **Body.** Block the key poses, then refine weight transfer, support, pelvis path, counter-rotation and gaze. Inspect balance from three sides. Keep contacts fixed in world space. For in-place clips, verify contacts after applying planned travel. Preserve deliberate airborne time. Place hands with an elbow pole and a wrist orientation appropriate for each grip. On a directly parented two-bone chain with coincident joint endpoints, the [limb solver](references/limbs.md) can turn world-space grips or sole targets into keys for the action author. Supply dense contacts and a fresh solve report. Verify the placed object, midpoint drift and shoe surface independently. Use a rig-specific solver for stub joints, stretch or active constraints.
+- **Props and costume.** Rigid tools have one world transform. Solve both hands to that transform, including finger closure. Bind a shield to its actual grip. Keep prop visibility per action. Use the weighted hem and sole, collision geometry and final camera views to detect intersections. Distinguish intentionally buried geometry from exposed material. Recheck the full motion after any change to pose, weight, limb length or costume.
+- **Face.** Use a neutral basis and reversible controls. Move the mandible around its own hinge, keep upper teeth with the skull, and have lower teeth, tongue and soft lips follow their appropriate weights. Drive lashes, wet rims, facial hair and corrections. Test one side, both sides, half and full blink, blink plus smile, jaw opening, consonant closure, vowel and neutral return as relevant. Check framing at the expression's full extent. At narrow folds, classify the surfaces by deform weights or a stable surface region. The nearest cage vertex can belong to the opposing lip or lid. Separate intended contact from a visible intersection by checking the camera rays. Record a supported combination range for vowels, lip presses and jaw opening. Remove unrequested guide objects before output.
+- **Clips.** Author each named action on an explicit target and slot. Give library actions a persistent user or mark as assets. For a closed loop, store the first key again at the boundary and exclude that duplicate from playback. Keep a separate preview timeline for browsing. Preserve source timing, including fractional keys, and ensure the preview range actually moves. Use smooth motion except where the reference calls for a hold or impact.
+
+## Verify in another Blender process
+
+If the model includes a rig handoff report, check the animated file with the modeling skill’s `rig_handoff.py` and the matching report. Review changed controls and any new accessories or garment keys separately.
+
+Read [motion verification](references/motion.md) for active and library action tests. Use the [contact plan](references/contacts.md) when the character has planted feet. Test the integer keys, then check the support windows with `--subdivisions 4` and keep the trace. Where a contact patch loses all tracked vertices, report the affected interval as unknown. Keep the contact tolerance and tracking width separate. Reopen the shipped file and exercise each action, including actions that were inactive at save. Check evaluated vertices, contacts, loops and reset in random order. Confirm the original hash is unchanged. Render decisive frames or short clips directly from the rig. Test the same surfaces after export and in the target engine when requested and available.
+
+For skeletal interchange, [export and verify individual action FBXs](scripts/takes/README.md). Check the axis convention, units, exact armature name and hierarchy against the intended neutral file. Inspect imported key and midpoint errors separately. Increase the sampling rate if a sharp change of direction is lost between keys. The pairing check alone cannot establish how the skin behaves. Inspect a real deformed pose after import.
+
+For shape-key interchange, [bake and verify named morph weights](references/morphs.md). Export each wanted clip with its body partner and an explicit list of followers. Reopen the original in a fresh process. Check dense and sparse playback against the evaluated meshes, including samples between keys. Preserve corrective outputs and neutral values. Report what still needs a target-engine binding.
+
+Deliver the animated scene, independent actions, viewing directions, clip list, preview evidence, reproducible scripts, version/units, tested frame ranges and known issues. Report unsupported facial channels, cloth, groom, shader, attachment and scale limitations explicitly. A neutral model and an animation file may share a skeleton. Keep the source model independently usable.

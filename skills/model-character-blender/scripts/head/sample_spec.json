@@ -1,0 +1,27 @@
+{
+ "schema": "head-start/1",
+ "source": {"obj": "tests/fixture/head_fixture.obj", "units": "dm"},
+ "frame": {
+  "axes": ["+x", "-z", "+y"],
+  "origin": {"group_centroids": ["joint-l-eye", "joint-r-eye"]},
+  "translate_m": [0, 0, 0]
+ },
+ "selection": {
+  "groups": ["body"],
+  "keep_above": {"axis": "z", "value_m": -0.145, "rule": "all_corners"},
+  "height_range_m": [0.12, 0.40],
+  "max_extent_m": 0.45
+ },
+ "uv": {"required": true},
+ "object": {"name": "Head", "uv_name": "UVMap", "id_attribute": "source_id", "scale_reference": "Scale reference"},
+ "landmarks": {
+  "index_base": 0,
+  "midline": {"tip": 80, "chin": 64, "crown": 128},
+  "paired": {"cheek": 92},
+  "given_side": "right",
+  "suffixes": ["_r", "_l"],
+  "midline_tol_m": 0.002,
+  "mirror_tol_m": 0.00005
+ },
+ "expect": {"vertices": 80, "faces": 64, "boundary_edges": 32}
+}

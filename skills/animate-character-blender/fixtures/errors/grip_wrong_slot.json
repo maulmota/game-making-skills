@@ -1,0 +1,82 @@
+{
+ "format": "action-author/1",
+ "units": {
+  "time": "frame",
+  "length": "m",
+  "angle": "deg"
+ },
+ "fps": 24,
+ "actions": [
+  {
+   "name": "Err",
+   "kind": "one_shot",
+   "range": [
+    1,
+    10
+   ],
+   "slots": [
+    {
+     "object": "Rig",
+     "slot": "Rig",
+     "channels": [
+      {
+       "bone": "Arm",
+       "property": "rotation",
+       "format": "euler",
+       "order": "XYZ",
+       "keys": [
+        [
+         1,
+         [
+          0,
+          0,
+          0
+         ]
+        ],
+        [
+         10,
+         [
+          0,
+          0,
+          10
+         ]
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "object": "Tool",
+     "slot": "Tool",
+     "channels": [
+      {
+       "property": "grip",
+       "armature": "Rig",
+       "bone": "Hand",
+       "source_slot": "Body",
+       "offset_location": [
+        0,
+        0,
+        0
+       ],
+       "offset_rotation": {
+        "format": "quat_wxyz",
+        "value": [
+         1,
+         0,
+         0,
+         0
+        ]
+       },
+       "frames": {
+        "start": 1,
+        "end": 10,
+        "step": 1
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

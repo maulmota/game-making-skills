@@ -1,0 +1,14 @@
+{
+ "default_frame": 1,
+ "saved_preview": null,
+ "tolerance_m": 0.00002,
+ "clips": [
+  {"name": "Body_Sway loop", "range": [1, 25], "loop": true, "frames": [1, 7, 13, 19, 24, 25],
+   "bindings": [{"object": "Rig", "action": "Body_Sway", "slot": "OBRig", "probes": ["Body"]}]},
+  {"name": "Face one-shot", "range": [1, 40], "loop": false, "frames": [1, 12, 13, 14, 15, 24, 28, 40],
+   "bindings": [{"shape_keys": "Face", "action": "Face_Blink_Smile", "slot": "KEFaceKeys", "probes": ["Face"]}]},
+  {"name": "Reach with tool", "range": [1, 30], "loop": false, "frames": [1, 6, 12, 20, 30],
+   "bindings": [{"object": "Rig", "action": "Reach_Tool", "slot": "OBRig", "probes": ["Body"]},
+                {"object": "Tool", "action": "Reach_Tool", "slot": "OBTool", "props": ["Tool"]}]}
+ ]
+}

@@ -1,0 +1,12 @@
+{
+ "default_frame": 1,
+ "saved_preview": null,
+ "tolerance_m": 0.00002,
+ "clips": [
+  {"name": "Bridge swing loop", "range": [1, 25], "loop": true, "frames": [1, 4, 7, 13, 19, 24, 25],
+   "bindings": [
+    {"object": "Pivot", "action": "Bridge_Swing", "slot": "OBPivot", "probes": ["Sleeve"]},
+    {"shape_keys": "Tube", "action": "Bridge_Swing", "slot": "KETubeKeys", "probes": ["Tube"]}
+   ]}
+ ]
+}

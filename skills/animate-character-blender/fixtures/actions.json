@@ -1,0 +1,60 @@
+{
+ "format": "action-author/1",
+ "units": {"time": "frame", "length": "m", "angle": "deg"},
+ "fps": 24,
+ "actions": [
+  {
+   "name": "Body_Sway",
+   "kind": "loop",
+   "range": [1, 25],
+   "slots": [{
+    "object": "Rig", "slot": "Rig",
+    "channels": [
+     {"bone": "Root", "property": "location",
+      "keys": [[1, [0, 0, 0]], [7, [0, 0, -0.02]], [13, [0, 0, 0]], [19, [0, 0, -0.02]]]},
+     {"bone": "Spine", "property": "rotation", "format": "euler", "order": "XYZ",
+      "keys": [[1, [0, 0, -6]], [13, [0, 0, 6]]]},
+     {"bone": "Arm", "property": "rotation", "format": "quat_wxyz",
+      "samples": {"start": 1, "step": 4, "values": [
+       [1, 0, 0, 0], [-0.9962, 0, -0.0872, 0], [0.9848, 0, 0.1736, 0],
+       [-0.9962, 0, -0.0872, 0], [1, 0, 0, 0], [0.9962, 0, -0.0872, 0]]}}
+    ]
+   }]
+  },
+  {
+   "name": "Face_Blink_Smile",
+   "kind": "one_shot",
+   "range": [1, 40],
+   "slots": [{
+    "shape_keys": "Face", "slot": "FaceKeys",
+    "channels": [
+     {"shape_pair": ["Blink_L", "Blink_R"], "second_offset": 2,
+      "keys": [[1, 0], [10, 0], [12.5, 1], [15, 0], [40, 0]]},
+     {"shape": "Smile_L", "keys": [[1, 0], [18, 0], [24, 0.8], [36, 0.8], [40, 0]]},
+     {"shape": "Smile_R", "interpolation": "LINEAR", "keys": [[1, 0], [21, 0], [28, 0.45], [40, 0]]}
+    ]
+   }]
+  },
+  {
+   "name": "Reach_Tool",
+   "kind": "one_shot",
+   "range": [1, 30],
+   "slots": [
+    {"object": "Rig", "slot": "Rig",
+     "channels": [
+      {"bone": "Arm", "property": "rotation", "format": "euler", "order": "XYZ",
+       "keys": [[1, [0, 0, 0]], [12, [0, -35, 20]], [20, [0, -35, 20]], [30, [0, 0, 0]]]},
+      {"bone": "Hand", "property": "rotation", "format": "euler", "order": "XYZ",
+       "keys": [[1, [0, 0, 0]], [12, [30, 0, 0]], [30, [0, 0, 0]]]}
+     ]},
+    {"object": "Tool", "slot": "Tool",
+     "channels": [
+      {"property": "grip", "armature": "Rig", "bone": "Hand", "source_slot": "Rig",
+       "offset_location": [0, 0.1, 0],
+       "offset_rotation": {"format": "euler", "order": "XYZ", "value": [90, 0, 0]},
+       "frames": {"start": 1, "end": 30, "step": 1}}
+     ]}
+   ]
+  }
+ ]
+}

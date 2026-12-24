@@ -1,0 +1,52 @@
+{
+ "format": "action-author/1",
+ "units": {
+  "time": "frame",
+  "length": "m",
+  "angle": "deg"
+ },
+ "fps": 24,
+ "actions": [
+  {
+   "name": "Err",
+   "kind": "one_shot",
+   "range": [
+    1,
+    10
+   ],
+   "slots": [
+    {
+     "object": "Rig",
+     "slot": "Rig",
+     "channels": [
+      {
+       "bone": "Spine",
+       "property": "rotation",
+       "format": "quat_wxyz",
+       "keys": [
+        [
+         1,
+         [
+          1,
+          0,
+          0,
+          0
+         ]
+        ],
+        [
+         10,
+         [
+          2,
+          0,
+          0,
+          0
+         ]
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

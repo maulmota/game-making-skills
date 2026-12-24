@@ -1,0 +1,8 @@
+{
+ "default_frame": 1,
+ "saved_preview": null,
+ "clips": [
+  {"name": "Face action judged on the body mesh", "range": [1, 40], "loop": false,
+   "bindings": [{"shape_keys": "Face", "action": "Face_Blink_Smile", "slot": "KEFaceKeys", "probes": ["Body"]}]}
+ ]
+}

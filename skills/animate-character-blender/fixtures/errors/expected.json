@@ -1,0 +1,23 @@
+{
+ "unknown_bone": "Unknown bone 'Spline'",
+ "unknown_object": "Unknown object 'Ghost'",
+ "unknown_shape": "Unknown shape key 'Blink_l'",
+ "raw_data_path": "unexpected fields ['data_path']",
+ "expression_value": "expected a finite number",
+ "loop_duplicate_keyed": "loop duplicate",
+ "one_shot_no_end": "must key the range end",
+ "euler_no_order": "explicit order",
+ "non_unit_quat": "not a unit quaternion",
+ "bad_units": "units.length",
+ "fps_mismatch": "does not match the scene",
+ "constrained_bone": "active constraint",
+ "driven_channel": "is driven",
+ "euler_mode_object": "rotation_mode is XYZ",
+ "slider_range": "outside its slider range",
+ "basis_key": "reference key",
+ "pair_offset_overflow": "moves keys outside",
+ "name_collision": "already exists",
+ "replace_foreign": "not authored by this tool",
+ "duplicate_channel": "given twice",
+ "grip_wrong_slot": "grip source_slot 'Body'"
+}

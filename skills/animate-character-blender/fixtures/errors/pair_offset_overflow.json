@@ -1,0 +1,48 @@
+{
+ "format": "action-author/1",
+ "units": {
+  "time": "frame",
+  "length": "m",
+  "angle": "deg"
+ },
+ "fps": 24,
+ "actions": [
+  {
+   "name": "Err",
+   "kind": "one_shot",
+   "range": [
+    1,
+    10
+   ],
+   "slots": [
+    {
+     "shape_keys": "Face",
+     "slot": "FaceKeys",
+     "channels": [
+      {
+       "shape_pair": [
+        "Blink_L",
+        "Blink_R"
+       ],
+       "second_offset": 3,
+       "keys": [
+        [
+         1,
+         0
+        ],
+        [
+         7,
+         1
+        ],
+        [
+         10,
+         0
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
