@@ -3,3 +3,5 @@
 *.jpg binary
 *.webp binary
 *.zip binary
+*.npz binary
+*.mp4 binary

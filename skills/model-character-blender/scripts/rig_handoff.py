@@ -28,6 +28,16 @@ def field(items, prop, width, dtype="<i4"):
     return hashlib.sha256(data.tobytes()).hexdigest()
 
 
+def edge_set(edges):
+    # Blender may enumerate edges in another order on an independent rebuild.
+    # Preserve duplicates and each pair of endpoint IDs.
+    pairs = np.empty(len(edges)*2, dtype="<i4")
+    edges.foreach_get("vertices", pairs)
+    pairs = np.sort(pairs.reshape(-1, 2), axis=1)
+    ordered = pairs[np.lexsort((pairs[:, 1], pairs[:, 0]))]
+    return hashlib.sha256(ordered.tobytes()).hexdigest()
+
+
 def positions(items):
     return field(items, "co", 3, "<f4")
 
@@ -169,7 +179,7 @@ def mesh(o, rig, main, track):
         morph = shapes(key, main.data.shape_keys, o == main)
         masks.update(b.vertex_group for b in key.key_blocks if b.vertex_group)
     topo = dict(vertices=len(me.vertices), edges=len(me.edges), faces=len(me.polygons),
-                edge_indices=field(me.edges, "vertices", 2), corner_indices=field(me.loops, "vertex_index", 1),
+                edge_set=edge_set(me.edges), edge_indices=field(me.edges, "vertices", 2), corner_indices=field(me.loops, "vertex_index", 1),
                 face_sizes=field(me.polygons, "loop_total", 1))
     return dict(bind=placement(o, rig), armature=arm, topology=topo, coordinates=co,
                 weights=weights(o, masks) if masks else None, morph=morph)
@@ -259,7 +269,30 @@ def run(args):
             rig, primary = baseline["rig"], baseline["primary"]
         data, state, outside = snapshot(bpy.context.scene, rig, primary, baseline)
         result.update(static=data, static_sha256=digest(data), current=state, outside=outside)
+        if args.require_neutral or args.rebuild:
+            need(not state["active_keys"] and not state["nonidentity_channels"],
+                 "Non-neutral primary shape or bone channels")
+            for name in data["meshes"]:
+                keys = bpy.context.scene.objects[name].data.shape_keys
+                need(not keys or all(abs(k.value) <= 1.e-7 for k in keys.key_blocks[1:]),
+                     "Non-neutral shape on "+name)
+        if baseline:
+            for name, saved in baseline["meshes"].items():
+                if "edge_set" not in saved["topology"]:
+                    need(not args.rebuild, "For a rebuild use a fresh capture with edge connectivity")
+                    data["meshes"][name]["topology"].pop("edge_set")
+            result["static_sha256"] = digest(data)
         diff = list(differences(baseline, data)) if baseline else []
+        if args.rebuild:
+            reindexed = []
+            for name, saved in baseline["meshes"].items():
+                old, new = saved["topology"], data["meshes"][name]["topology"]
+                if old["edge_set"] == new["edge_set"] and old["edge_indices"] != new["edge_indices"]:
+                    diff.remove("/meshes/"+name+"/topology/edge_indices")
+                    reindexed.append(name)
+            result["reindexed"] = reindexed
+            need(not outside["additional_skinned"] and not outside["additional_followers"],
+                 "Rebuild added skinned meshes or followers")
         result.update(status="fail" if diff else "pass", differences=diff)
     except (ValueError, OSError, KeyError, TypeError, AttributeError) as e:
         result.update(status="fail", error=str(e))
@@ -272,8 +305,12 @@ def main():
     g.add_argument("--capture", metavar="ARMATURE")
     g.add_argument("--check", type=Path, metavar="CAPTURE_JSON")
     p.add_argument("--primary", metavar="MORPH_MESH")
+    p.add_argument("--require-neutral", action="store_true", help="Reject active shapes or posed bones")
+    p.add_argument("--rebuild", action="store_true", help="Check a fresh neutral rebuild by edge connectivity")
     p.add_argument("--report", type=Path, required=True)
     args = p.parse_args(sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else [])
+    if args.rebuild and not args.check:
+        p.error("--rebuild requires --check")
     if args.check and args.primary:
         p.error("--check takes its primary from the capture")
     if args.report.suffix.lower() != ".json" or args.report.exists():

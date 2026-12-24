@@ -5,7 +5,7 @@ description: Build or refine an editable 3D character in Blender from a characte
 
 # Model a character in Blender
 
-Experimental Blender 5.3 workflow. Use an ordinary writable work folder outside the original references. Keep the last good scene and any user edits intact. This workflow needs Blender and an artist or agent writing and revising the build. It does not include a human asset or a single-image reconstruction model.
+Experimental Blender 5.3 workflow. Use an ordinary writable work folder outside the original references. Keep the last good scene and any user edits intact. This workflow needs Blender and an artist or agent writing and revising the build. For an adult human without a supplied base, use the [offline dressed starter](references/human.md) for an editable rig, expression controls and camera studies. Likeness still requires fitting and art direction.
 
 Run the commands here from this skill's root. A linked guide may set a different working directory. Use the launcher in that directory and check its own `--help` for defaults and argument order. When changing directories, pass absolute paths for the assets and work folder.
 
@@ -14,6 +14,8 @@ Run the commands here from this skill's root. A linked guide may set a different
 1. Read the brief, style, reference notes and any project constraints. Preserve the named character's distinctive proportions and asymmetries. When starting from a description alone, use `create-character-reference` for new reference art before fitting.
 2. For a reference pack, run `python scripts/reference_inventory.py PATH/manifest.json --out WORK/views.json --reserve head-high`. Replace the example reserve ID with an actual unused view. Omit it for a narrow set and report the limitation. Inspect the actual full-resolution files. For loose images, record path, angle, intended use, uncertain features and handedness in an equivalent table. With limited coverage, build only as confidently as the evidence permits. Label assumed depth, hidden features, scale and wardrobe. Ask for indispensable missing decisions together.
 3. State the desired use and constraints. Record units, real or assumed height, engine, joint conventions, close-up distance, expected costume changes and which parts need to deform independently. A dressed character with skin cropped under the cuffs cannot be undressed or freely reclothed. If wardrobe changes matter, preserve a complete compatible body. Check source rights before using a donor mesh. Keep asset provenance and redistribution terms separate from script licensing.
+
+Track every reserved angle across shape fitting, projection, hair and clothing. If an image enters any build step, relabel it as a design input. Freeze landmark coordinates with the exact surface that produced them. Recheck eyelids, ears and the mouth after edits. Record background key, exposure and masks when projecting skin.
 
 ## Build in reproducible passes
 
