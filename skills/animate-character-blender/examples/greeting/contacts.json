@@ -1,0 +1,13 @@
+{
+  "rig":"Actor", "fps":24, "ground_m":0, "rest_band_m":0.006,
+  "surface":"evaluated_groups",
+  "limits_m":{"ground":0.002,"band":0.004,"step":0.002,"drift":0.003,"seam":0.0001},
+  "feet":{
+    "R":[{"mesh":"Workwear","groups":["foot_r","ball_r"]}],
+    "L":[{"mesh":"Workwear","groups":["foot_l","ball_l"]}]
+  },
+  "clips":[{
+    "action":"Greeting", "slot":"OBActor", "range":[1,60], "loop":false,
+    "travel":{"mode":"in_place","velocity_mps":[0,0]}, "stance":{"R":[[1,60]],"L":[[1,60]]}
+  }]
+}

@@ -185,7 +185,8 @@ class Reader(unittest.TestCase):
 
     def test_valid_takes_pass(self):
         self.assertEqual(check(make_take()), [])
-        self.assertEqual(check(make_take(substeps=4), substeps=4), [])
+        for n in (4, 8):
+            self.assertEqual(check(make_take(substeps=n), substeps=n), [])
         self.assertEqual(check(make_take(substeps=2, fps=30), substeps=2, fps=30), [])
         self.assertEqual(check(make_take(first=0, last=62, fps=60), first=0, last=62, fps=60), [])
 

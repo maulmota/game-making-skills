@@ -93,6 +93,20 @@ $B $W/playable.blend --python $M/scripts/rig_handoff.py -- --check $W/model-rig.
 
 Finally, compare SHA-256 hashes. `plain.blend` and `rig.blend` should be unchanged since step 2, and `scene_copy.blend` should equal `rig.blend`.
 
-## What this does not test
+## Limits of the first exercise
 
-It does not render anything or judge appearance, clearance, the crease or export. It does not test contacts, grips, the limb solver or morph export. The active and library checks sample the frames listed in the two specs.
+The first exercise does not render anything or judge appearance, clearance, the crease or export. It does not test contacts, grips, the limb solver or morph export. The active and library checks sample the frames listed in the two specs.
+
+## Play the take on the receiving mesh
+
+After run_bridge succeeds, keep NEW_WORK and choose a second new path for the exchange.
+
+```sh
+python run_exchange.py --blender PATH/TO/blender NEW_WORK NEW_EXCHANGE
+```
+
+This test starts an action at a 25° bend. Exporting the first pose as the rest transform can change how a separately imported skin deforms. The exporter now samples the neutral bone channels outside the keyed range. The exercise verifies the neutral tube, bone take and Flare track individually, then replays both tracks together on the imported skin.
+
+The deliberately coarse take must fail **on vertex error** and the denser take must pass. With Blender 5.3 the maximum world-space error across 96 cage vertices was about 0.170 mm at four samples per frame and 0.045 mm at eight, against a limit of 0.05 mm. Both skeleton checks passed. Read `received4.json` and `received8.json` for the peak frame and vertex. These measurements include midpoints. Choose a rate and tolerance for the real asset independently.
+
+The exchange tests the tube without the subdivision modifier. It leaves the sleeve, engine import and rendered appearance for other checks.

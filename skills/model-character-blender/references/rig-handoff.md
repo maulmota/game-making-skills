@@ -11,6 +11,12 @@ blender --background --factory-startup --disable-autoexec -t 2 --python-exit-cod
 
 Omit `--primary` only for a skeleton and skin comparison. This excludes all morph channels and their followers. The script reads the active scene, never selects a pose or action and never saves a Blender file. Each output must be a new JSON file in an existing directory. Keep the approved model and its report together. The file digest identifies the saved source. The static digest detects accidental report changes. Neither authenticates the sender.
 
+## Verify a neutral build
+
+For a deliverable at rest add `--require-neutral` to capture. It rejects nonidentity bone channels and nonzero relative keys on the recorded meshes at the saved frame. Check that the rig is also free of unintended animation, constraints or simulation. This test only reads the pose and shape channels.
+
+Use `--check model-rig.json --rebuild` on an independently regenerated neutral file from the same recipe. Start with a fresh neutral capture. Blender may enumerate the same edges in a different order. The rebuild test compares all unordered endpoint pairs with their multiplicity, records any reordered meshes under `reindexed` and rejects additional skinned parts or followers. All other stored comparisons still apply. Use plain `--check` on an animation copy to require the original edge order while allowing a pose. Older captures support that strict comparison only.
+
 ## Read the result
 
 Require process success and a fresh report with `status` equal to `pass`. A reported mismatch exits with code 4. On failure inspect `error` or `differences` and the corresponding fields in both reports. Compare the source digest on the capture to `baseline_sha256` in the check. A capture describes the supplied data. It does not certify how well the character was built.

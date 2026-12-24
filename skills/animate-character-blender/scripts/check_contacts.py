@@ -36,8 +36,22 @@ def points(obj, unit):
     return (xyz @ matrix[:3, :3].T + matrix[:3, 3]) * unit
 
 
+def topology(mesh):
+    ids = np.empty(len(mesh.loops), dtype=np.int32)
+    sizes = np.empty(len(mesh.polygons), dtype=np.int32)
+    mesh.loops.foreach_get("vertex_index", ids)
+    mesh.polygons.foreach_get("loop_total", sizes)
+    digest = hashlib.sha256(ids.tobytes())
+    digest.update(sizes.tobytes())
+    return len(mesh.vertices), len(mesh.polygons), digest.hexdigest()
+
+
 def select(scene, rig, cfg, unit):
-    """Resolve source IDs once. Preserve vertex identity throughout the clip."""
+    """Resolve IDs once on the specified surface. Preserve identity throughout the clip."""
+    evaluated = cfg.get("surface", "source") == "evaluated_groups"
+    need(evaluated or cfg.get("surface", "source") == "source", "Invalid selection surface")
+    original = {}
+    graph = bpy.context.evaluated_depsgraph_get()
     meshes, patches, selected = {}, {}, set()
     bones = {b.name for b in rig.data.bones if b.use_deform}
     layers, visible = [bpy.context.view_layer.layer_collection], set()
@@ -56,6 +70,13 @@ def select(scene, rig, cfg, unit):
             need(any(m.type == "ARMATURE" and m.object == rig and m.use_vertex_groups and
                      m.show_viewport and m.show_render for m in obj.modifiers), f"{name}: missing skin binding")
             meshes[name] = obj
+            target = obj
+            if evaluated:
+                need("groups" in part, f"{name}: evaluated selection requires vertex groups")
+                need(all(m.type in {"ARMATURE", "SUBSURF", "SOLIDIFY"} for m in obj.modifiers if m.show_viewport),
+                     f"{name}: unsupported evaluated modifier stack")
+                target = obj.evaluated_get(graph)
+            original[name] = topology(target.data)
             groups = {g.name: g.index for g in obj.vertex_groups}
             deform = {groups[n] for n in groups.keys() & bones}
             need(("vertices" in part) != ("groups" in part), f"{name}: select vertices or groups")
@@ -65,13 +86,13 @@ def select(scene, rig, cfg, unit):
                 labels = part["groups"]
                 need(labels and set(labels) <= groups.keys(), f"{name}: missing vertex group")
                 wanted = {groups[n] for n in labels}
-                ids = [v.index for v in obj.data.vertices
+                ids = [v.index for v in target.data.vertices
                        if any(g.group in wanted and g.weight > 0 for g in v.groups)]
-            rest = points(obj, unit)
+            rest = points(target, unit)
             need(ids and all(type(i) == int and 0 <= i < len(rest) for i in ids), f"{name}: invalid vertex set")
-            used = {loop.vertex_index for loop in obj.data.loops}
+            used = {loop.vertex_index for loop in target.data.loops}
             for i in ids:
-                need(i in used and any(g.group in deform and g.weight > 0 for g in obj.data.vertices[i].groups),
+                need(i in used and any(g.group in deform and g.weight > 0 for g in target.data.vertices[i].groups),
                      f"{name}[{i}]: loose or unweighted")
                 candidates.append((name, i, rest[i, 2]))
         need(candidates, f"{foot}: empty sole")
@@ -85,7 +106,7 @@ def select(scene, rig, cfg, unit):
         selected.update(labels)
         patches[foot] = labels
     need(patches, "No feet specified")
-    return meshes, patches
+    return meshes, patches, original
 
 
 def activate(rig, clip, start, stop):
@@ -117,7 +138,7 @@ def frame_at(first, tick, div):
     return first + (tick if div == 1 else tick / div)
 
 
-def sample(scene, rig, clip, meshes, patches, unit, div):
+def sample(scene, rig, clip, meshes, patches, original, unit, div):
     start, end = clip["range"]
     loop = clip["loop"]
     need(type(start) == type(end) == int and start < end and type(loop) == bool, "Invalid playback range")
@@ -130,12 +151,6 @@ def sample(scene, rig, clip, meshes, patches, unit, div):
     values, series = [], {foot: np.empty((count, len(ids), 3)) for foot, ids in patches.items()}
     blocks = {foot: [(n, np.array([i for m, i in ids if m == n], dtype=int))
                      for n in dict.fromkeys(m for m, _ in ids)] for foot, ids in patches.items()}
-    def topology(mesh):
-        ids = np.empty(len(mesh.loops), dtype=np.int32)
-        mesh.loops.foreach_get("vertex_index", ids)
-        return len(mesh.vertices), len(mesh.polygons), hash(ids.tobytes())
-
-    original = {n: topology(obj.data) for n, obj in meshes.items()}
     for tick in range(count):
         whole, fraction = divmod(tick, div)
         frame = frame_at(start, tick, div)
@@ -323,7 +338,9 @@ def run(cfg, report, div, writer):
     need(cfg["limits_m"]["band"] > 0, "A positive tracking band is required")
     rig = scene.objects.get(cfg["rig"])
     need(rig and rig.type == "ARMATURE" and rig.data.pose_position == "POSE", "Expected posed armature")
-    meshes, patches = select(scene, rig, cfg, unit)
+    meshes, patches, original = select(scene, rig, cfg, unit)
+    report.update(surface=cfg.get("surface", "source"), selection_frame=scene.frame_current_final,
+                  topology=original)
     report["vertex_counts"] = {k: len(v) for k, v in patches.items()}
     # Operate solely in this disposable background process. Do not save the scene.
     for obj in scene.objects:
@@ -342,7 +359,7 @@ def run(cfg, report, div, writer):
             rig.animation_data_create().action = None
             for obj, basis in base:
                 obj.matrix_basis = basis
-            raw = sample(scene, rig, clip, meshes, patches, unit, div)
+            raw = sample(scene, rig, clip, meshes, patches, original, unit, div)
             analyze(clip, raw, patches, cfg, row, div, writer)
             del raw
         except (ValueError, KeyError, TypeError, IndexError) as exc:

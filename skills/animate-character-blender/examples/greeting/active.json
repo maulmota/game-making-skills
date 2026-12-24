@@ -1,0 +1,11 @@
+{
+  "default_frame": 1,
+  "meshes": ["Face", "Workwear", "Eye.l", "Eye.r", "Brows", "Crown"],
+  "materials": ["Face", "Workwear", "Eye.l", "Eye.r", "Brows", "Crown"],
+  "skin": {"Face":"Actor", "Workwear":"Actor", "Eye.l":"Actor", "Eye.r":"Actor", "Brows":"Actor", "Crown":"Actor"},
+  "uv": ["Face", "Workwear"], "max_influences": 8, "height_m": [1.70, 1.79],
+  "neutral_keys": {"Face": ["BlinkLeft","BlinkRight","Smile","BrowLeft","BrowRight"]},
+  "actions": ["Preview_Greeting"], "probes": ["Face"],
+  "frames": [1,4,7,9,10,11,12,15,17,20,26,32,39,43,49,55,57,60],
+  "motion": "deform", "holds": [[1,4],[57,60]], "tolerance_m": 0.00005
+}

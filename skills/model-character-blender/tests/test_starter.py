@@ -31,7 +31,15 @@ def pose(obj):
 assert len(rig.pose.bones) == 55 and len(keys) == 20
 assert scene.unit_settings.scale_length == 1 and not bpy.data.actions
 assert all(np.allclose(b.matrix_basis, np.eye(4), atol=1e-6) for b in rig.pose.bones)
+if recipe.get('rig_origin') == 'wrists':
+    hands = [rig.data.bones['hand_'+s].head_local for s in ('l', 'r')]
+    assert (hands[0]+hands[1]).length < 1e-6 and rig.location.z > .5
+else:
+    assert rig.location.length < 1e-6
 assert ('Crown' in scene.objects) == (recipe['hair'] != 'bald')
+for view, side in [('Quarter',-1), ('Profile',-1), ('QuarterLeft',1), ('ProfileLeft',1)]:
+    cam = scene.objects[view]
+    assert side*cam.location.x > 0 and side*cam.data['azimuth_deg'] < 0
 for obj in scene.objects:
     if obj.type != 'MESH':
         continue

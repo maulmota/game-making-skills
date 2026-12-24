@@ -137,14 +137,30 @@ def inventory(manifest, reserve):
                 view_count=len(result), unique_sources=len(hashes), warnings=warnings, views=result)
 
 
+def check_usage(inv, uses):
+    """Check declared inputs, including duplicates of held-out file bytes."""
+    roles = {v["id"]: v["role"] for v in inv["views"]}
+    fail_unless(isinstance(uses, dict) and uses, "Expected a map of purposes to lists of view IDs")
+    for purpose, ids in uses.items():
+        fail_unless(purpose.strip() and isinstance(ids, list) and ids, "Empty purpose or view list")
+        for key in ids:
+            fail_unless(isinstance(key, str) and key in roles, f"Unknown view {key} for {purpose}")
+            fail_unless(roles[key] != "reserve", f"Reserved view {key} used for {purpose}")
+        fail_unless(len(ids) == len(set(ids)), f"Duplicate view within {purpose}")
+    inv["declared_usage"] = uses
+
+
 def main():
     args = argparse.ArgumentParser(description=__doc__)
     args.add_argument("manifest", type=Path)
     args.add_argument("--reserve", nargs="+", default=[], help="IDs excluded from fitting and texture projection")
     args.add_argument("--out", type=Path, help="New inventory file outside the pack. Defaults to stdout.")
+    args.add_argument("--usage", type=Path, help="Check a JSON map of actual input view IDs grouped by purpose")
     opt = args.parse_args()
     try:
         inv = inventory(opt.manifest, set(opt.reserve))
+        if opt.usage:
+            check_usage(inv, json.loads(opt.usage.read_text(encoding="utf-8-sig")))
         data = json.dumps(inv, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
         if opt.out:
             fail_unless(opt.manifest.resolve().parent not in opt.out.resolve().parents, "Write outside the input pack")

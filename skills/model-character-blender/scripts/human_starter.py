@@ -8,7 +8,7 @@ import sys
 
 import bpy
 import numpy as np
-from mathutils import Vector
+from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
 HERE = Path(__file__).resolve().parent
@@ -19,7 +19,7 @@ ASSETS = HERE.parent / 'assets' / 'human'
 IDENTITY = ('NoseDepth', 'NoseWidth', 'MouthWidth', 'ChinWidth', 'ChinLength', 'FaceWidth')
 MOTION = ('BlinkLeft', 'BlinkRight', 'BrowLeft', 'BrowRight', 'Smile', 'JawOpen', 'Pucker')
 DEFAULTS = dict(height_m=1.74, frame=.46, age=.18, muscle=.18, build=.13,
-                hair='crop', skin='#a66d50', iris='#604833', hair_color='#36231c',
+                rig_origin='floor', hair='crop', skin='#a66d50', iris='#604833', hair_color='#36231c',
                 top='#24465b', trousers='#282c36', trim='#c7944d', shoes='#40281d',
                 **dict.fromkeys(IDENTITY, 0.0))
 
@@ -30,7 +30,10 @@ def read_spec(path):
         raise ValueError('Expected a JSON object with supported controls: '+str(list(DEFAULTS)))
     cfg = {**DEFAULTS, **raw}
     for k, v in cfg.items():
-        if k == 'hair':
+        if k == 'rig_origin':
+            if v not in ('floor', 'wrists'):
+                raise ValueError('rig_origin must be floor or wrists')
+        elif k == 'hair':
             if v not in ('crop', 'bald', 'cap'):
                 raise ValueError('hair must be crop, bald or cap')
         elif isinstance(DEFAULTS[k], str):
@@ -308,14 +311,16 @@ def studio(scene, eye, height):
         add(bpy.data.objects.new(name, light), loc, (0,0,height*.8))
     scene.world = bpy.data.worlds.new('Paper')
     scene.world.color = (.27,.28,.29)
-    for name, az, high, width in [('Front',0,0,.38), ('Quarter',39,0,.42), ('Profile',90,0,.43),
+    for name, az, high, width in [('Front',0,0,.38), ('Quarter',45,0,.42), ('Profile',90,0,.43),
+                                  ('QuarterLeft',-45,0,.42), ('ProfileLeft',-90,0,.43),
                                   ('High',-42,24,.43), ('Body',0,0,height*1.15), ('Back',180,0,height*1.15)]:
         wide = width > 1
         aim = (0,0,height*.5) if wide else (0,eye[1]+.055,eye[2]-.014)
         el, a = math.radians(high), math.radians(az)
-        offset = np.array([math.sin(a)*math.cos(el),-math.cos(a)*math.cos(el),math.sin(el)])
+        offset = np.array([-math.sin(a)*math.cos(el),-math.cos(a)*math.cos(el),math.sin(el)])
         lens = bpy.data.cameras.new(name)
         lens.lens = 80
+        lens['azimuth_deg'], lens['elevation_deg'] = az, high
         cam = add(bpy.data.objects.new(name,lens), aim + offset*width*lens.lens/36, aim)
         if name=='Quarter':
             scene.camera=cam
@@ -335,7 +340,7 @@ def main():
     ps = argparse.ArgumentParser(description=__doc__)
     ps.add_argument('out', type=Path)
     ps.add_argument('--spec', type=Path)
-    ps.add_argument('--views', nargs='+', choices=('Front','Quarter','Profile','High','Body','Back'))
+    ps.add_argument('--views', nargs='+', choices=('Front','Quarter','Profile','QuarterLeft','ProfileLeft','High','Body','Back'))
     args = ps.parse_args(sys.argv[sys.argv.index('--')+1:])
     cfg = read_spec(args.spec)
     out = args.out.resolve()
@@ -361,6 +366,18 @@ def main():
     first_bind.check_rig(rig, info, 1.)
     for name, weights in bindings.items():
         first_bind.check_skin(scene.objects[name],weights,info,rig)
+    if cfg['rig_origin'] == 'wrists':
+        # Short phalanges are sensitive to rounding when the FBX importer
+        # reconnects bones. Center their local coordinates before authoring.
+        rest = {b.name: (b.head_local.copy(), b.tail_local.copy()) for b in rig.data.bones}
+        origin = (rest['hand_l'][0]+rest['hand_r'][0])*.5
+        rig.data.transform(Matrix.Translation(-origin))
+        rig.location = origin
+        bpy.context.view_layer.update()
+        for b in rig.data.bones:
+            for v, expected in zip((b.head_local, b.tail_local), rest[b.name]):
+                if (rig.matrix_world @ v - expected).length > 1.e-6:
+                    raise ValueError('Recentring changed the world bind on '+b.name)
     studio(scene,bones[-2:,0].mean(0),cfg['height_m'])
     scene['recipe'] = json.dumps(cfg, sort_keys=True)
     if any(abs(k.value)>1.e-7 for k in actor.data.shape_keys.key_blocks):

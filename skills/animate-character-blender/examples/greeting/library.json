@@ -1,0 +1,11 @@
+{
+  "default_frame": 1, "saved_preview": null,
+  "clips": [{
+    "name": "Greeting", "range": [1,60], "loop": false,
+    "frames": [1,4,7,9,10,11,12,15,17,20,26,32,39,43,49,55,57,60],
+    "bindings": [
+      {"object": "Actor", "action": "Greeting", "slot": "OBActor", "probes": ["Face"]},
+      {"shape_keys": "Face", "action": "Greeting", "slot": "KEFace", "probes": ["Face"]}
+    ]
+  }]
+}

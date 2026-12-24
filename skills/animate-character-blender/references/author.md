@@ -100,6 +100,10 @@ The report gives the first sampled maximum signed value for each shape name, inc
 
 Slot identifiers are `OB<slot>` for objects and `KE<slot>` for shape keys, for example `OBRig` and `KEFaceKeys`. Use these identifiers in a clip checker such as `check_clips.py`. For a loop, the checker's range includes the duplicate frame (`[1, 25]`).
 
+## Activate a preview
+
+The author saves library actions unassigned. For one rig and one shape owner, [make_playable.py](../examples/bridge/make_playable.py) assigns both slots to the action and saves another file. Add `--copy-as Preview_Greeting` to retain the unassigned action and activate a copy. Use the [human example](../examples/greeting/README.md) to check both in separate processes. For more owners, explicitly assign every additional slot. Inspect any drivers on the followers.
+
 ## Limits
 
 - It writes keys only. It does not handle scale, custom properties, Euler/axis-angle storage, IK targets, NLA, root-motion extraction, retiming or export.

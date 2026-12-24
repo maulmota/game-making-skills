@@ -3,7 +3,7 @@
 Run with Blender 5.3 in background mode. See README.md for the full walkthrough.
 
   inventory SOURCE.blend
-  export SOURCE.blend NEW_FOLDER --rig RIG --fps FPS --take ACTION SLOT FIRST LAST [--take ...] [--substeps 1|2|4]
+  export SOURCE.blend NEW_FOLDER --rig RIG --fps FPS --take ACTION SLOT FIRST LAST [--take ...] [--substeps 1|2|4|8]
   verify FOLDER SOURCE.blend [--neutral NEUTRAL.fbx] [--mid-mm MM] [--report REPORT.json]
 """
 from __future__ import annotations
@@ -209,6 +209,41 @@ def no_threads():
         pass
 
 
+def neutral_defaults(scene, rig, action, times):
+    """The FBX writer restores its starting frame to read the default pose.
+    On the temporary rig, sample a separate take with one neutral frame before
+    that range. Leave the source keys, modifiers and exported range unchanged.
+    """
+    before = int(times[0]) - 1
+    baked = bpy.data.actions.new("Export samples")
+    slot = baked.slots.new("OBJECT", rig.name)
+    layer = baked.layers.new("Samples")
+    channels = layer.strips.new(type="KEYFRAME").channelbags.new(slot)
+    grid = [float(t) for t in times]
+    for fc in slot_curves(action, rig.animation_data.action_slot):
+        if fc.mute or (fc.group and fc.group.mute):
+            continue
+        component = fc.data_path.rsplit(".", 1)[-1]
+        values = [fc.evaluate(t) for t in grid]
+        if fc.data_path.startswith("pose.bones["):
+            zero = float(component == "scale" or (component == "rotation_quaternion" and fc.array_index == 0)
+                         or (component == "rotation_axis_angle" and fc.array_index == 2))
+        else:
+            zero = values[0]
+        data = channels.fcurves.new(fc.data_path, index=fc.array_index)
+        data.keyframe_points.add(len(grid)+1)
+        data.keyframe_points.foreach_set("co", np.column_stack(([before]+grid, [zero]+values)).astype("f").ravel())
+        for point in data.keyframe_points:
+            point.interpolation = "LINEAR"
+        data.update()
+    bind(rig, baked, slot.identifier)
+    scene.frame_set(before)
+    bpy.context.view_layer.update()
+    for bone in rig.pose.bones:
+        need(np.allclose(bone.matrix_basis, np.eye(4), atol=1e-6, rtol=0),
+             f"Could not set neutral FBX transform for {bone.name}")
+
+
 def export(a):
     source, out = a.source, a.folder
     need(not out.exists(), f"{out} already exists. Choose a new folder")
@@ -239,7 +274,7 @@ def export(a):
         scene.name = act.name
         scene.use_preview_range = False
         scene.frame_start, scene.frame_end = row["first"], row["last"]
-        scene.frame_set(row["first"])  # default model transforms = first sampled pose
+        neutral_defaults(scene, rig, act, times)
         for o in bpy.context.view_layer.objects:
             o.select_set(o == rig)
         bpy.context.view_layer.objects.active = rig
@@ -338,7 +373,7 @@ def verify(a):
         mid = describe(core.errors(src_mid, imp_mid), names, mids) if mids else None
         if a.mid_mm is not None and mid:
             checks["midpoints"] = ([] if mid["position_mm"] <= a.mid_mm else
-                                   [f"{mid['position_mm']:.6g} mm between samples. Try --substeps 2 or 4"])
+                                   [f"{mid['position_mm']:.6g} mm between samples. Try --substeps 2, 4 or 8"])
         root_src, root_imp = core.root_motion(src, names, parents), core.root_motion(imp, names, parents)
         root_err = max(abs(root_src[n]["displacement_m"] - root_imp[n]["displacement_m"]) for n in root_src)
         checks["root_motion"] = [] if root_err <= tol_m else [f"Root displacement differs by {root_err * 1000:.6g} mm"]
@@ -375,7 +410,7 @@ def main():
     e.add_argument("--fps", type=int, required=True, help="Expected scene frame rate")
     e.add_argument("--take", nargs=4, action="append", required=True, metavar=("ACTION", "SLOT", "FIRST", "LAST"))
     e.add_argument("--substeps", type=int, choices=core.SUBSTEPS, default=1,
-                   help="Samples per frame. 2 or 4 for contact-critical motion")
+                   help="Samples per frame. 2, 4 or 8 for contact-critical motion")
     v = cmd.add_parser("verify")
     v.add_argument("folder", type=Path)
     v.add_argument("source", type=Path)

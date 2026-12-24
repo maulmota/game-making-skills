@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 
 SCHEMA = "portable-take/1"
-SUBSTEPS = (1, 2, 4)
+SUBSTEPS = (1, 2, 4, 8)
 TOOL_FILES = ("portable_take.py", "take_core.py", "fbx_binary.py")
 NAME = re.compile(r"[^A-Za-z0-9_-]+")
 

@@ -5,6 +5,7 @@ Export named, baked Blender actions as **one armature-only FBX per action**, the
 | File | Role |
 | --- | --- |
 | `portable_take.py` | Blender script: `inventory`, `export`, `verify` |
+| `check_receiving.py` | Plays the imported take and optional morph weights on the imported neutral mesh |
 | `take_core.py` | Settings, timing grid, comparisons, manifest checks (no Blender) |
 | `fbx_binary.py` | Independent FBX 7.x binary reader. Also a command-line tool |
 | `tests/test_offline.py` | Offline tests with any Python 3.10+ and numpy |
@@ -59,7 +60,7 @@ Repeat `--take` for more actions on the same rig. Each gets `<Action_name>.fbx`.
 
 ### Substeps for contact-critical motion
 
-`--substeps 2` or `--substeps 4` bakes 2 or 4 samples per frame on the same frame rate, so 1..73 gives 145 or 289 samples. The key times are 1, 1.25, 1.5 and so on, still at 24 fps. Use them when feet or hands must stay planted between frames, or when `off_grid_keys` in the manifest is not 0. Fractional source keys fall between whole-frame samples. Whole frames remain exact either way. Substeps only reduce the linear error *between* stored samples. Never resample a substep take onto whole frames later.
+`--substeps` accepts 1, 2, 4 or 8. For frames 1..73 that gives 73, 145, 289 or 577 samples respectively. At four, the key times are 1, 1.25, 1.5 and so on, still at 24 fps. Use them when feet or hands must stay planted between frames, or when `off_grid_keys` in the manifest is not 0. Fractional source keys fall between whole-frame samples. Whole frames remain exact either way. Substeps only reduce the linear error *between* stored samples. Never resample a substep take onto whole frames later.
 
 ## 3. Verify (always a new Blender process)
 
@@ -88,7 +89,21 @@ For each take, the report gives:
 
 The binary check covers the FBX version, the axes, `UnitScaleFactor` (100 × metres per Blender unit) and `TimeMode`. It also checks that there is only one stack with the action's name and that no geometry, materials or deformers are present. Bone names and parents must match, and every curve must have exactly the expected key times on the substep grid. Path-like strings are refused, so private folders do not leak into the file.
 
-## 4. Show that foreign data changes nothing
+## 4. Test the receiving mesh
+
+Start with a fresh neutral export verified by the modeling skill's portable_fbx.py, a verified skeletal take and, for paired expressions, a verified dense sidecar. Use a local unparented rig with neutral saved placement, unchanged indexed geometry, a single layered action and explicit slots. From this directory run the following in a new process. The two folders must contain the original export manifests.
+
+```sh
+blender -b --factory-startup --disable-autoexec --python-exit-code 17 -P check_receiving.py -- motion.blend neutral takes BentStart --morph flare.json --shape-slot Tube KETubeKeys --report received.json
+```
+
+For body-only playback omit both morph arguments. Repeat `--shape-slot MESH SLOT` for additional animated owners in the same action. Sidecar outputs are applied to matching shape names across the receiving meshes. Custom bindings and several independent face actions need their own adapters.
+
+The check first samples the native clip on the exported control meshes with non-armature modifiers disabled. It imports the neutral FBX and separate armature take, compares rest matrices, binds the imported action to the receiving skeleton and measures every vertex in world space at keys and midpoints. Temporary storage beside the report needs about 12 bytes per vertex per sample. Require a fresh PASS with maximum rest element difference at most 0.0001 and maximum vertex error within `--tol-mm` (default 0.05). Investigate the reported mesh, vertex and frame before raising the sampling rate. For a measured failure and recovery, see [the paired exercise](../../examples/bridge/README.md#play-the-take-on-the-receiving-mesh).
+
+The test excludes subdivision, thickness, simulation, engine retargeting and shading. Inspect the rendered surface and test the actual target separately.
+
+## 5. Show that foreign data changes nothing
 
 On a **copy** of the scene, add an unrelated action, an NLA track, a second slot or custom properties. Export the copy to another new folder, then compare curve keys and values. Creation time is ignored:
 
@@ -121,7 +136,7 @@ $env:BLENDER_FBX_ADDON = '<Blender>\5.3\scripts\addons_core\io_scene_fbx'   # op
 
 - Blender 5.3 layered actions only. One armature per run and object slots only. Shape-key, camera and prop channels are not exported.
 - No constraints, drivers, parent objects or stretch. B-bone segments and non-`FULL` scale inheritance are listed in the manifest but not represented. A B-bone exports as one straight bone.
-- Whole-number frame rates with `fps_base` 1, whole-frame endpoints at or after frame 0, substeps of 1, 2 or 4 only.
-- The default transforms in each take are its **first sampled pose**. Blender's importer rebuilds the take's own rest from these defaults. The full verifier compares posed world and parent-relative transforms. Pairing checks skeleton names and hierarchy, axes and units. It leaves bind matrices, skin weights and neutral mesh fidelity to the character verifier.
+- Whole-number frame rates with `fps_base` 1, whole-frame endpoints at or after frame 0, substeps of 1, 2, 4 or 8 only.
+- The exporter uses a temporary sampled action and reads neutral bone channels one frame before the take. The exported range still begins at the authored pose. Armature-object motion starts at its first keyed placement. A displaced object origin can change the receiving rest comparison. Inspect it explicitly.
 - The tool does not mark loops. If a take is a loop, its last frame duplicates the first. Trim that frame in the engine. The FBX stores floats in single precision. Very large root travel, such as hundreds of metres, raises the position error accordingly.
 - Verification proves only that the take round-trips through Blender's FBX importer. Unreal or another engine still has to be checked in that engine.

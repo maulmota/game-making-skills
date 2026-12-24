@@ -70,7 +70,7 @@ python TOOL verify PACK
 
 For the standard biped modeling or full set, add `--require-modeling` to the verify command. This independently checks for all 22 neutral camera targets, even after edits to the plan. Substituting an action shot or a second front for a missing profile will leave a gap. A passing check confirms the metadata. Inspect every image for the actual direction and visible landmarks.
 
-Use `--partial` on **both** commands to show an unfinished set. The output lists missing views. With no accepted image, deliver a plan. Rebuild after updating notes. Verify again after transfer.
+Use `--partial` on **both** commands to show an unfinished set. The output lists missing views. When the 22 modeling views are ready but other shots in a larger plan are pending, use `python TOOL verify PACK --partial --require-modeling`. Report the outstanding shots. For a completed custom selection use ordinary `verify` and name the missing coverage for the next artist. With no accepted image, deliver a plan. Rebuild after updating notes. Verify again after transfer.
 
 - Open `index.html` locally. Use **Compare angles** to step the head and body through matching level views. With fewer than two pairs this control stays hidden. For a manual comparison, choose a group, pin a view, open a second and pan at shared zoom. Use the caption links for the original pixels. Arrow keys switch views and Escape closes comparison.
 - Give the user the pack folder, the gallery and `HANDOFF.md`. Keep `brief.json`, `shots.json`, `records/` and `images/` alongside them. Review the files for anything private before sharing. Publishing is a separate user decision.

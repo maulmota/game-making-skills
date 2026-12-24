@@ -36,6 +36,7 @@ def shape(ob, label='Arc "A"'):
     b = ob.shape_key_add(name=label)
     b.data[3].co.z += .4
     b.slider_min = -.25
+    b.value = 0.
     return b
 
 
@@ -149,10 +150,13 @@ def main(folder):
     folder.mkdir(parents=True, exist_ok=False)
     generate(folder)
     reopen(folder / "neutral.blend")
-    base = tool.run(SimpleNamespace(capture="Pivot", primary="Panel", check=None))
-    assert base['status'] == 'pass', base
+    base = tool.run(SimpleNamespace(capture="Pivot", primary="Panel", check=None, require_neutral=True, rebuild=False))
+    assert base['status'] == 'pass', base.get('error')
     path = folder / 'capture.json'
     path.write_text(json.dumps(base, indent=1))
+    opts = SimpleNamespace(capture=None, primary=None, check=path, require_neutral=False, rebuild=True)
+    assert tool.run(opts)['status'] == 'pass'
+    opts.rebuild = False
     outcomes = {}
     for name in ('positive', 'bone', 'connected', 'units', 'mesh', 'topology', 'shape',
                  'range', 'weight', 'bind', 'follower', 'driver', 'named', 'shared',
@@ -165,10 +169,13 @@ def main(folder):
             file = folder / (name + '.blend')
             bpy.ops.wm.save_as_mainfile(filepath=str(file), compress=True)
             reopen(file)
-        result = tool.run(SimpleNamespace(capture=None, primary=None, check=path))
+        result = tool.run(opts)
         outcomes[name] = [result['status'], result.get('error', result.get('differences'))]
         print('CASE', name, outcomes[name], flush=True)
         if name == 'positive':
+            opts.require_neutral = True
+            assert 'Non-neutral' in tool.run(opts)['error']
+            opts.require_neutral = False
             meshes = result['static']['meshes']
             assert result['current']['controls']['Tip']['rotation_mode'] == 'XYZ'
             assert result['current']['controls']['Tip']['joint_gap_m'] < 1.e-6
